@@ -1,3 +1,6 @@
+## 7.3.5
+  - Fix SQS input: validate that `polling_frequency` is a whole number between 0 and 20 (the SQS long polling limit) at startup instead of failing every poll [#74](https://github.com/logstash-plugins/logstash-integration-aws/pull/74)
+
 ## 7.3.4
   - Use milliseconds timestamp precision in S3 input to fix the skip backup and delete object issue in S3-compatible storage services [#60](https://github.com/logstash-plugins/logstash-integration-aws/pull/60)
     

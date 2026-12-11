@@ -40,6 +40,33 @@ describe LogStash::Inputs::SQS do
     end
   end
 
+  context "polling_frequency" do
+    let(:config) { super().merge("polling_frequency" => polling_frequency) }
+
+    [0, 1, 20].each do |value|
+      context "when set to #{value}" do
+        let(:polling_frequency) { value }
+
+        it "is accepted" do
+          expect(Aws::SQS::Client).to receive(:new).and_return(mock_sqs)
+          expect(mock_sqs).to receive(:get_queue_url).with({ :queue_name => queue_name }).and_return({ :queue_url => queue_url })
+          expect { subject.register }.not_to raise_error
+        end
+      end
+    end
+
+    [21, 60, -1, 5.5].each do |value|
+      context "when set to #{value}" do
+        let(:polling_frequency) { value }
+
+        it "raises a configuration error without contacting SQS" do
+          expect(Aws::SQS::Client).not_to receive(:new)
+          expect { subject.register }.to raise_error(LogStash::ConfigurationError, /polling_frequency.*between 0 and 20/)
+        end
+      end
+    end
+  end
+
   context "valid credentials" do
     let(:queue) { [] }
 

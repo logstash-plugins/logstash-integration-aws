@@ -196,7 +196,9 @@ Name of the event field in which to store the SQS message MD5 checksum
   * Value type is <<number,number>>
   * Default value is `20`
 
-Polling frequency, default is 20 seconds
+Polling frequency, default is 20 seconds.
+This value is used as the SQS long polling wait time (`WaitTimeSeconds`), so it must be a whole number of seconds between `0` and `20`.
+Values outside of this range are rejected at startup with a configuration error.
 
 [id="plugins-{type}s-{plugin}-proxy_uri"]
 ===== `proxy_uri` 
