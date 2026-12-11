@@ -68,6 +68,8 @@ class LogStash::Inputs::SQS < LogStash::Inputs::Threadable
   BACKOFF_SLEEP_TIME = 1
   BACKOFF_FACTOR = 2
   DEFAULT_POLLING_FREQUENCY = 20
+  # SQS accepts a long polling wait time (`WaitTimeSeconds`) between 0 and 20 seconds
+  MAX_POLLING_FREQUENCY = 20
 
   config_name "sqs"
 
@@ -99,7 +101,16 @@ class LogStash::Inputs::SQS < LogStash::Inputs::Threadable
     require "aws-sdk-sqs"
     @logger.info("Registering SQS input", :queue => @queue, :queue_owner_aws_account_id => @queue_owner_aws_account_id)
 
+    validate_polling_frequency!
     setup_queue
+  end
+
+  def validate_polling_frequency!
+    # `polling_frequency` is sent to SQS as `wait_time_seconds`, which only accepts whole seconds from 0 to 20
+    return if @polling_frequency.is_a?(Integer) && @polling_frequency.between?(0, MAX_POLLING_FREQUENCY)
+    return if @polling_frequency.is_a?(Float) && @polling_frequency == @polling_frequency.to_i && @polling_frequency.between?(0, MAX_POLLING_FREQUENCY)
+
+    raise LogStash::ConfigurationError, "`polling_frequency` must be a whole number of seconds between 0 and #{MAX_POLLING_FREQUENCY} (SQS long polling limit), got #{@polling_frequency.inspect}"
   end
 
   def queue_url(aws_sqs_client)
