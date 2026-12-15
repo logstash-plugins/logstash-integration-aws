@@ -36,6 +36,7 @@ Gem::Specification.new do |s|
   s.add_runtime_dependency "logstash-codec-json"
   s.add_runtime_dependency "logstash-codec-plain"
   s.add_runtime_dependency "rufus-scheduler", ">= 3.0.9"
+  s.add_runtime_dependency "tzinfo-data" # rufus-scheduler needs time zone data on hosts without zoneinfo
   s.add_runtime_dependency "stud", "~> 0.0.22"
   s.add_runtime_dependency "rexml"
   s.add_runtime_dependency "aws-sdk-core", "~> 3"
