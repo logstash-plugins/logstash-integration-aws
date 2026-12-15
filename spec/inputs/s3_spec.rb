@@ -566,14 +566,15 @@ describe LogStash::Inputs::S3 do
 
     context 's3 object updated after getting summary' do
       it 'should not update sincedb' do
+        now = Time.now.round
         s3_summary = [
-          double(:key => 'YESTERDAY', :last_modified => Time.now.round - day, :content_length => 5, :storage_class => 'STANDARD'),
-          double(:key => 'TODAY', :last_modified => Time.now.round - (cutoff * 10), :content_length => 5, :storage_class => 'STANDARD')
+          double(:key => 'YESTERDAY', :last_modified => now - day, :content_length => 5, :storage_class => 'STANDARD'),
+          double(:key => 'TODAY', :last_modified => now - (cutoff * 10), :content_length => 5, :storage_class => 'STANDARD')
         ]
 
         s3_objects = [
-          double(:key => 'YESTERDAY', :last_modified => Time.now.round - day, :content_length => 5, :storage_class => 'STANDARD'),
-          double(:key => 'TODAY_UPDATED', :last_modified => Time.now.round, :content_length => 5, :storage_class => 'STANDARD')
+          double(:key => 'YESTERDAY', :last_modified => now - day, :content_length => 5, :storage_class => 'STANDARD'),
+          double(:key => 'TODAY_UPDATED', :last_modified => now, :content_length => 5, :storage_class => 'STANDARD')
         ]
 
         size = s3_objects.length
