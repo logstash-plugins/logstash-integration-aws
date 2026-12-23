@@ -59,13 +59,14 @@ describe LogStash::PluginMixins::AwsConfig::V2 do
         let(:sts_double) { instance_double(Aws::STS::Client) }
         let(:now) { Time.now }
         let(:expiration) { Time.at(now.to_i + 3600) }
+        let(:new_expiration) { Time.at(expiration.to_i + 3600) }
         let(:temp_credentials) {
           double(credentials:
                   double(
                     access_key_id: '1234',
                     secret_access_key: 'secret',
                     session_token: 'session_token',
-                    expiration: expiration.to_s,
+                    expiration: expiration,
                   )
                 )
         }
@@ -75,7 +76,7 @@ describe LogStash::PluginMixins::AwsConfig::V2 do
                     access_key_id: '5678',
                     secret_access_key: 'secret1',
                     session_token: 'session_token1',
-                    expiration: expiration.to_s,
+                    expiration: new_expiration,
                   )
                 )
         }
@@ -101,6 +102,9 @@ describe LogStash::PluginMixins::AwsConfig::V2 do
         end
 
         it 'rotates the keys once they expire' do
+          Timecop.freeze(now) do
+            expect(subject.credentials.access_key_id).to eq('1234')
+          end
           Timecop.freeze(Time.at(expiration.to_i + 100)) do
             expect(subject.credentials.access_key_id).to eq('5678')
             expect(subject.credentials.secret_access_key).to eq('secret1')
